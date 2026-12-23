@@ -1305,6 +1305,14 @@
   }
 
   function downloadFile(content, filename, mime) {
+    if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.save_file === 'function') {
+      try {
+        window.pywebview.api.save_file(String(content), filename).then(function(res) {
+          if (res && res.ok) toast('Đã lưu file: ' + res.path);
+        });
+        return;
+      } catch (e) {}
+    }
     if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
       try { window.AndroidBridge.saveFile(String(content), filename, mime || 'application/octet-stream'); return; } catch (e) {}
     }

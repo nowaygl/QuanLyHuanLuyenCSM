@@ -1311,6 +1311,14 @@
   }
 
   function downloadFile(content, filename, mime) {
+    if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.save_file === 'function') {
+      try {
+        window.pywebview.api.save_file(String(content), filename).then(function(res) {
+          if (res && res.ok) toast('Đã lưu file: ' + res.path);
+        });
+        return;
+      } catch (e) {}
+    }
     if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
       try { window.AndroidBridge.saveFile(String(content), filename, mime || 'application/octet-stream'); return; } catch (e) {}
     }
@@ -1339,14 +1347,7 @@
         <p><strong>LỮ ĐOÀN 96 — TIỂU ĐOÀN 1</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong></p>
         <h2>${title}</h2>
         ${tableHtml}
-      <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function() {
-    try { navigator.serviceWorker.register('./sw.js'); } catch (e) {}
-  });
-}
-</script>
-</body></html>`;
+      </body></html>`;
     downloadFile('\uFEFF' + docHtml, filename, 'application/msword;charset=utf-8');
     toast('Đã xuất báo cáo Word: ' + filename);
   }
@@ -1869,6 +1870,13 @@ if ('serviceWorker' in navigator) {
   document.getElementById('dailyDate').value = '2026-12-23';
   renderAll();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', function() {
+    try { navigator.serviceWorker.register('./sw.js'); } catch (e) {}
+  });
+}
 </script>
 </body>
 </html>
