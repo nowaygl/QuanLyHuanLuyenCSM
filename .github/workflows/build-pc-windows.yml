@@ -48,6 +48,6 @@ jobs:
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0-pc-${{ github.run_number }}
+          tag_name: v2.1-pc-${{ github.run_number }}
           name: "QLHL Chiến sĩ mới — Bản PC Windows #${{ github.run_number }}"
           files: pc/dist_installer/*.exe
