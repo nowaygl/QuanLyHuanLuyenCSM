@@ -58,4 +58,4 @@ if __name__ == '__main__':
         min_size=(900, 620),
     )
     api.set_window(win)
-    webview.start(http_server=True, private_mode=False)
+    webview.start(http_server=True, http_port=18960, private_mode=False)

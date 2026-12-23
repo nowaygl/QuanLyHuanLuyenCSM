@@ -2088,9 +2088,20 @@
 })();
 </script>
 <script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    try { navigator.serviceWorker.register('./sw.js'); } catch (e) {}
+    try {
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || window.pywebview) {
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          regs.forEach(function(r) { r.unregister(); });
+        });
+        if (window.caches) {
+          caches.keys().then(function(ks) { ks.forEach(function(k) { caches.delete(k); }); });
+        }
+      } else if (location.protocol === 'https:') {
+        navigator.serviceWorker.register('./sw.js');
+      }
+    } catch (e) {}
   });
 }
 </script>

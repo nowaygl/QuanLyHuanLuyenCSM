@@ -1,15 +1,17 @@
 [Setup]
 AppName=Quan Ly Chat Luong Huan Luyen Chien Si Moi
-AppVersion=2.2.0
+AppVersion=2.3.0
 AppPublisher=Tran Manh Cuong - Tieu doan 1 - Lu doan 96
 DefaultDirName={autopf}\QLHL_CSM_Lu96
 DefaultGroupName=Quan Ly Huan Luyen CSM
 OutputDir=dist_installer
-OutputBaseFilename=CaiDat_QLHL_CSM_PC_v2.2
+OutputBaseFilename=CaiDat_QLHL_CSM_PC_v2.3
 SetupIconFile=app_icon.ico
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
+CloseApplications=yes
+RestartApplications=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
