@@ -1,0 +1,53 @@
+name: Build PC Windows (.exe)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r pc/requirements.txt
+
+      - name: Package with PyInstaller
+        run: |
+          pyinstaller --noconfirm --onedir --windowed `
+            --name "QLHL_CSM" `
+            --icon "pc/app_icon.ico" `
+            --add-data "web;web" `
+            --add-data "pc/app_icon.ico;." `
+            pc/app_pc.py
+          Move-Item -Path "dist" -Destination "pc/dist" -Force
+
+      - name: Build Windows Installer (Inno Setup)
+        run: |
+          iscc pc/installer.iss
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QLHL_CSM_Windows_Setup
+          path: pc/dist_installer/*.exe
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0-pc-${{ github.run_number }}
+          name: "QLHL Chiến sĩ mới — Bản PC Windows #${{ github.run_number }}"
+          files: pc/dist_installer/*.exe
