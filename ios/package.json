@@ -1,6 +1,6 @@
 {
   "name": "qlhl-csm-ios",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "QUẢN LÝ CHẤT LƯỢNG HUẤN LUYỆN CHIẾN SĨ MỚI - iOS IPA",
   "dependencies": {
     "@capacitor/core": "^6.1.0",

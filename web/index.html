@@ -360,6 +360,11 @@
     .rate-btn.sel-K { background: #2563eb; color: #fff; border-color: #2563eb; }
     .rate-btn.sel-Đ { background: #d97706; color: #fff; border-color: #d97706; }
     .rate-btn.sel-KĐ { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .rate-btn.btn-kbb { width: auto; padding: 0 8px; font-size: 11px; border-color: #cbd5e1; color: #0369a1; }
+    .rate-btn.btn-kbb.sel-KBB { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .badge.b-kbb { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .period-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #f8faf8; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; }
+    .period-meta { font-size: 12px; color: var(--muted); margin-left: auto; }
 
     .score-inp {
       width: 95px;
@@ -589,6 +594,15 @@
             <button id="btnExportRankWord" class="btn btn-gold btn-sm">Xuất báo cáo (.doc)</button>
           </div>
           <div class="panel-bd">
+            <div class="period-bar">
+              <div class="seg" id="timeModeSeg">
+                <button class="seg-btn" data-tmode="day">Theo Ngày</button>
+                <button class="seg-btn active" data-tmode="week">Theo Tuần</button>
+                <button class="seg-btn" data-tmode="month">Theo Tháng</button>
+              </div>
+              <select id="periodValueSelect" class="select" style="min-width:235px;"></select>
+              <span id="latestUpdateBadge" class="period-meta"></span>
+            </div>
             <div class="ctrl-bar">
               <div class="seg" id="levelSeg">
                 <button class="seg-btn active" data-level="a">Tiểu đội (a)</button>
@@ -616,9 +630,6 @@
                     <th>Khá (SL / %)</th>
                     <th>Đạt (SL / %)</th>
                     <th>KĐ (SL / %)</th>
-                    <th>Đạt YC (%)</th>
-                    <th>Khá - Giỏi (%)</th>
-                    <th>Điểm TH</th>
                   </tr>
                 </thead>
                 <tbody id="rankTableBody"></tbody>
@@ -722,15 +733,28 @@
         </div>
       </section>
 
-      <!-- VIEW 4: WEAK TRAINEES -->
+      <!-- VIEW 4: WEAK TRAINEES & NON-SWIMMERS -->
       <section id="view-weak" class="view">
         <div class="panel">
           <div class="panel-hd">
-            <div class="panel-title">Danh sách Chiến sĩ mới có kết quả Yếu (KĐ) theo từng Môn</div>
-            <button id="btnExportWeakWord" class="btn btn-gold btn-sm">Xuất Word DS yếu (.doc)</button>
+            <div id="weakPanelTitle" class="panel-title">Danh sách Chiến sĩ mới có kết quả Yếu (KĐ) &amp; Không biết bơi</div>
+            <button id="btnExportWeakWord" class="btn btn-gold btn-sm">Xuất Word danh sách (.doc)</button>
           </div>
           <div class="panel-bd">
+            <div class="period-bar">
+              <div class="seg" id="weakTimeModeSeg">
+                <button class="seg-btn" data-tmode="day">Theo Ngày</button>
+                <button class="seg-btn active" data-tmode="week">Theo Tuần</button>
+                <button class="seg-btn" data-tmode="month">Theo Tháng</button>
+              </div>
+              <select id="weakPeriodValueSelect" class="select" style="min-width:235px;"></select>
+              <span id="weakLatestBadge" class="period-meta"></span>
+            </div>
             <div class="ctrl-bar">
+              <div class="seg" id="weakModeSeg">
+                <button class="seg-btn active" data-wmode="weak">Chiến sĩ yếu (KĐ) theo môn</button>
+                <button class="seg-btn" data-wmode="noswim">Không biết bơi (<span id="noSwimCount">0</span>)</button>
+              </div>
               <select id="weakSubFilter" class="select"></select>
               <select id="weakUnitFilter" class="select"></select>
             </div>
@@ -744,7 +768,7 @@
                     <th>Môn huấn luyện</th>
                     <th>Ngày / Lần KT</th>
                     <th>Thành tích</th>
-                    <th>XL</th>
+                    <th>Đánh giá</th>
                   </tr>
                 </thead>
                 <tbody id="weakTableBody"></tbody>
@@ -882,7 +906,7 @@
 <script>
 (function() {
   'use strict';
-  const KEY = 'qlhl_csm_lu96_v1';
+  const KEY = 'qlhl_csm_lu96_v2';
 
   const DEFAULT_DATA = {
     subjects: [
@@ -920,9 +944,9 @@
       { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's1', score: '100m', xl: 'K' },
       { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's2', score: '100m', xl: 'G' },
       { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's3', score: '50m', xl: 'Đ' },
-      { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's4', score: '30m', xl: 'KĐ' },
+      { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's4', score: 'Không biết bơi', xl: 'KĐ', noSwim: true },
       { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's5', score: '50m', xl: 'Đ' },
-      { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's6', score: '25m', xl: 'KĐ' },
+      { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's6', score: 'Không biết bơi', xl: 'KĐ', noSwim: true },
       { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's7', score: '120m', xl: 'G' },
       { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's8', score: '110m', xl: 'G' },
       { date: '2026-12-22', subjectId: 'boi', session: 'Lần 1', soldierId: 's9', score: '100m', xl: 'G' },
@@ -959,13 +983,31 @@
       { date: '2026-12-23', subjectId: 'thuoc_no', session: 'Lần 1', soldierId: 's7', score: '8.5', xl: 'G' },
       { date: '2026-12-23', subjectId: 'thuoc_no', session: 'Lần 1', soldierId: 's8', score: '8.0', xl: 'G' },
       { date: '2026-12-23', subjectId: 'thuoc_no', session: 'Lần 1', soldierId: 's9', score: '4.5', xl: 'KĐ' },
-      { date: '2026-12-23', subjectId: 'thuoc_no', session: 'Lần 1', soldierId: 's10', score: '7.0', xl: 'K' }
+      { date: '2026-12-23', subjectId: 'thuoc_no', session: 'Lần 1', soldierId: 's10', score: '7.0', xl: 'K' },
+
+      // Dữ liệu tuần trước (Tuần 51/2026) để test chọn Tuần
+      { date: '2026-12-16', subjectId: 'xa_don', session: 'Lần 1', soldierId: 's1', score: '14 lần', xl: 'G' },
+      { date: '2026-12-16', subjectId: 'xa_don', session: 'Lần 1', soldierId: 's3', score: '10 lần', xl: 'K' },
+      { date: '2026-12-16', subjectId: 'xa_don', session: 'Lần 1', soldierId: 's5', score: '4 lần', xl: 'KĐ' },
+      { date: '2026-12-16', subjectId: 'boi', session: 'Lần 1', soldierId: 's4', score: 'Không biết bơi', xl: 'KĐ', noSwim: true },
+      { date: '2026-12-16', subjectId: 'boi', session: 'Lần 1', soldierId: 's7', score: '100m', xl: 'G' },
+      { date: '2026-12-16', subjectId: 'ban_ak', session: 'Lần 1', soldierId: 's9', score: '42đ', xl: 'KĐ' },
+
+      // Dữ liệu tháng trước (Tháng 11/2026) để test chọn Tháng
+      { date: '2026-11-28', subjectId: 'xa_don', session: 'Lần 1', soldierId: 's1', score: '12 lần', xl: 'K' },
+      { date: '2026-11-28', subjectId: 'xa_don', session: 'Lần 1', soldierId: 's2', score: '11 lần', xl: 'K' },
+      { date: '2026-11-28', subjectId: 'boi', session: 'Lần 1', soldierId: 's4', score: 'Không biết bơi', xl: 'KĐ', noSwim: true },
+      { date: '2026-11-28', subjectId: 'boi', session: 'Lần 1', soldierId: 's6', score: 'Không biết bơi', xl: 'KĐ', noSwim: true },
+      { date: '2026-11-28', subjectId: 'boi', session: 'Lần 1', soldierId: 's8', score: '95m', xl: 'K' }
     ]
   };
 
   let state = loadState();
   let rankLevel = 'a';
   let activeView = 'dashboard';
+  let timeMode = 'week';     // 'day' | 'week' (default) | 'month'
+  let periodValue = '';      // selected date / weekKey / monthKey
+  let weakMode = 'weak';     // 'weak' | 'noswim' 
 
   function loadState() {
     try {
@@ -1048,6 +1090,114 @@
     weakSub.value = (prevWeakSub === 'ALL' || state.subjects.some(s => s.id === prevWeakSub)) ? prevWeakSub : 'ALL';
   }
 
+  function fmtDateVN(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function getIsoWeekInfo(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    const dayNum = dt.getUTCDay() || 7;
+    const monday = new Date(dt);
+    monday.setUTCDate(dt.getUTCDate() - dayNum + 1);
+    const sunday = new Date(monday);
+    sunday.setUTCDate(monday.getUTCDate() + 6);
+    const thu = new Date(monday);
+    thu.setUTCDate(monday.getUTCDate() + 3);
+    const yearStart = new Date(Date.UTC(thu.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((thu - yearStart) / 86400000) + 1) / 7);
+    const wy = thu.getUTCFullYear();
+    const pad = n => String(n).padStart(2, '0');
+    const key = `${wy}-W${pad(weekNo)}`;
+    const fmtShort = x => `${pad(x.getUTCDate())}/${pad(x.getUTCMonth() + 1)}`;
+    return { key, label: `Tuần ${pad(weekNo)}/${wy} (${fmtShort(monday)} – ${fmtShort(sunday)})` };
+  }
+
+  function isSwimSubject(subId) {
+    if (subId === 'boi') return true;
+    const sub = state.subjects.find(s => s.id === subId);
+    return !!(sub && sub.name.toLowerCase().includes('bơi'));
+  }
+
+  function isNoSwimLog(l) {
+    if (!l || !isSwimSubject(l.subjectId)) return false;
+    if (l.noSwim) return true;
+    const sc = String(l.score || '').trim().toLowerCase();
+    return sc === '0' || sc === '0m' || sc === '0 m' || sc.includes('không biết bơi') || sc.includes('chưa biết bơi') || sc === 'kbb';
+  }
+
+  function getLatestLogDate() {
+    const dates = state.logs.filter(l => l.date && (l.xl || l.score || l.noSwim)).map(l => l.date).sort();
+    return dates.length ? dates[dates.length - 1] : '';
+  }
+
+  function getPeriodOptions(mode) {
+    const validLogs = state.logs.filter(l => l.date && (l.xl || l.score || l.noSwim));
+    const map = new Map();
+    validLogs.forEach(l => {
+      if (mode === 'day') {
+        map.set(l.date, `Ngày ${fmtDateVN(l.date)}`);
+      } else if (mode === 'week') {
+        const w = getIsoWeekInfo(l.date);
+        if (w) map.set(w.key, w.label);
+      } else if (mode === 'month') {
+        const mk = l.date.slice(0, 7);
+        const [yy, mm] = mk.split('-');
+        map.set(mk, `Tháng ${mm}/${yy}`);
+      }
+    });
+    return Array.from(map.entries())
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([value, label], idx) => ({ value, label: idx === 0 ? label + ' (Mới nhất)' : label }));
+  }
+
+  function syncPeriodSelectors() {
+    const opts = getPeriodOptions(timeMode);
+    if (!opts.some(o => o.value === periodValue)) {
+      periodValue = opts.length ? opts[0].value : '';
+    }
+    const latest = getLatestLogDate();
+    const badgeTxt = latest ? `Cập nhật gần nhất: ${fmtDateVN(latest)}` : 'Chưa có dữ liệu kiểm tra';
+
+    ['periodValueSelect', 'weakPeriodValueSelect'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      sel.innerHTML = opts.length
+        ? opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')
+        : '<option value="">Chưa có dữ liệu</option>';
+      if (periodValue) sel.value = periodValue;
+    });
+    ['timeModeSeg', 'weakTimeModeSeg'].forEach(id => {
+      document.querySelectorAll(`#${id} .seg-btn`).forEach(b => b.classList.toggle('active', b.dataset.tmode === timeMode));
+    });
+    const b1 = document.getElementById('latestUpdateBadge');
+    const b2 = document.getElementById('weakLatestBadge');
+    if (b1) b1.textContent = badgeTxt;
+    if (b2) b2.textContent = badgeTxt;
+  }
+
+  function getFilteredLogsByPeriod() {
+    if (!periodValue) return state.logs;
+    return state.logs.filter(l => {
+      if (!l.date) return false;
+      if (timeMode === 'day') return l.date === periodValue;
+      if (timeMode === 'week') {
+        const w = getIsoWeekInfo(l.date);
+        return w && w.key === periodValue;
+      }
+      if (timeMode === 'month') return l.date.slice(0, 7) === periodValue;
+      return true;
+    });
+  }
+
+  function getCurrentPeriodTitle() {
+    const sel = document.getElementById('periodValueSelect');
+    return sel && sel.selectedOptions && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '';
+  }
+
   // Compute unit rankings for level ('a'|'b'|'c') and scope ('ALL'|'GRP:...'|'SUB:...')
   function computeRanking(level, scope) {
     const soldierMap = {};
@@ -1068,7 +1218,7 @@
       buckets[k].members++;
     });
 
-    state.logs.forEach(l => {
+    getFilteredLogsByPeriod().forEach(l => {
       if (!l.xl) return;
       const sol = soldierMap[l.soldierId];
       if (!sol) return;
@@ -1138,11 +1288,8 @@
         <td class="tc"><span class="badge b-K">${r.K} (${r.pK.toFixed(1)}%)</span></td>
         <td class="tc"><span class="badge b-D">${r.D} (${r.pD.toFixed(1)}%)</span></td>
         <td class="tc"><span class="badge b-KD">${r.KD} (${r.pKD.toFixed(1)}%)</span></td>
-        <td class="tc"><strong>${r.pDat.toFixed(1)}%</strong></td>
-        <td class="tc"><strong>${r.pKG.toFixed(1)}%</strong></td>
-        <td class="tc"><strong style="color:var(--green-dark);">${r.total ? r.score.toFixed(2) : '—'}</strong></td>
       </tr>
-    `).join('') : '<tr><td colspan="11" class="tc">Chưa có dữ liệu đơn vị.</td></tr>';
+    `).join('') : '<tr><td colspan="8" class="tc">Chưa có dữ liệu đơn vị.</td></tr>';
 
     // Quick per-subject comparison cards
     const scopes = [
@@ -1213,19 +1360,22 @@
     `;
 
     const rates = ['G', 'K', 'Đ', 'KĐ'];
+    const swimMode = isSwimSubject(subId);
     // PC Table
     document.getElementById('dailyTableBody').innerHTML = list.map((s, idx) => {
-      const rec = findLog(date, subId, session, s.id) || { score: '', xl: '' };
+      const rec = findLog(date, subId, session, s.id) || { score: '', xl: '', noSwim: false };
+      const kbb = isNoSwimLog(rec);
       return `
         <tr>
           <td class="tc"><strong>${idx + 1}</strong></td>
           <td><strong>${esc(s.name)}</strong></td>
           <td class="tc">${esc(s.rank || '')}</td>
           <td class="tc"><span class="badge b-unit">${esc(s.a)} / ${esc(s.b)} / ${esc(s.c)}</span></td>
-          <td class="tc"><input class="score-inp" data-sid="${s.id}" value="${esc(rec.score)}" placeholder="Thành tích"></td>
+          <td class="tc"><input class="score-inp" data-sid="${s.id}" value="${esc(rec.score)}" placeholder="${swimMode ? 'VD: 100m / 0m' : 'Thành tích'}"></td>
           <td class="tc">
             <div class="rate-group">
               ${rates.map(r => `<button type="button" class="rate-btn ${rec.xl === r ? 'sel-' + r : ''}" data-rate-sid="${s.id}" data-xl="${r}">${r}</button>`).join('')}
+              ${swimMode ? `<button type="button" class="rate-btn btn-kbb ${kbb ? 'sel-KBB' : ''}" data-kbb-sid="${s.id}" title="Đánh dấu Không biết bơi">Không biết bơi</button>` : ''}
             </div>
           </td>
         </tr>
@@ -1234,17 +1384,19 @@
 
     // Mobile Cards
     document.getElementById('mobDailyList').innerHTML = list.map((s, idx) => {
-      const rec = findLog(date, subId, session, s.id) || { score: '', xl: '' };
+      const rec = findLog(date, subId, session, s.id) || { score: '', xl: '', noSwim: false };
+      const kbb = isNoSwimLog(rec);
       return `
         <div class="mob-entry-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <div><strong>${idx + 1}. ${esc(s.name)}</strong> <span style="font-size:11.5px;color:var(--muted);">(${esc(s.rank || 'B2')})</span></div>
             <span class="badge b-unit">${esc(s.a)}/${esc(s.b)}/${esc(s.c)}</span>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
-            <input class="score-inp" style="flex:1;" data-sid="${s.id}" value="${esc(rec.score)}" placeholder="Thành tích / điểm">
+          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+            <input class="score-inp" style="flex:1;min-width:110px;" data-sid="${s.id}" value="${esc(rec.score)}" placeholder="${swimMode ? '100m / 0m' : 'Thành tích / điểm'}">
             <div class="rate-group">
               ${rates.map(r => `<button type="button" class="rate-btn ${rec.xl === r ? 'sel-' + r : ''}" data-rate-sid="${s.id}" data-xl="${r}">${r}</button>`).join('')}
+              ${swimMode ? `<button type="button" class="rate-btn btn-kbb ${kbb ? 'sel-KBB' : ''}" data-kbb-sid="${s.id}">KBB</button>` : ''}
             </div>
           </div>
         </div>
@@ -1286,28 +1438,44 @@
     const solMap = {}; state.soldiers.forEach(s => solMap[s.id] = s);
     const subMap = {}; state.subjects.forEach(s => subMap[s.id] = s);
 
-    const allWeak = state.logs.filter(l => l.xl === 'KĐ' && solMap[l.soldierId]);
-    document.getElementById('sideWeakCount').textContent = allWeak.length;
+    const periodLogs = getFilteredLogsByPeriod().filter(l => solMap[l.soldierId]);
+    const allWeak = periodLogs.filter(l => l.xl === 'KĐ');
+    // Unique non-swimmers in selected period (latest swim log per soldier in period)
+    const latestSwimBySol = {};
+    periodLogs.filter(l => isSwimSubject(l.subjectId)).forEach(l => {
+      const prev = latestSwimBySol[l.soldierId];
+      if (!prev || l.date >= prev.date) latestSwimBySol[l.soldierId] = l;
+    });
+    const noSwimmers = Object.values(latestSwimBySol).filter(l => isNoSwimLog(l));
 
-    const filtered = allWeak.filter(l =>
-      (subF === 'ALL' || l.subjectId === subF) &&
+    document.getElementById('sideWeakCount').textContent = allWeak.length;
+    const nsEl = document.getElementById('noSwimCount');
+    if (nsEl) nsEl.textContent = noSwimmers.length;
+
+    const subSel = document.getElementById('weakSubFilter');
+    if (subSel) subSel.style.display = weakMode === 'noswim' ? 'none' : '';
+
+    const list = (weakMode === 'noswim' ? noSwimmers : allWeak).filter(l =>
+      (weakMode === 'noswim' || subF === 'ALL' || l.subjectId === subF) &&
       (aF === 'ALL' || solMap[l.soldierId].a === aF)
     );
-    document.getElementById('weakTableBody').innerHTML = filtered.length ? filtered.map((l, i) => {
+
+    document.getElementById('weakTableBody').innerHTML = list.length ? list.map((l, i) => {
       const s = solMap[l.soldierId];
       const sub = subMap[l.subjectId];
+      const kbb = isNoSwimLog(l);
       return `
         <tr>
           <td class="tc">${i + 1}</td>
           <td><strong>${esc(s.name)}</strong></td>
           <td class="tc"><span class="badge b-unit">${esc(s.a)} / ${esc(s.b)} / ${esc(s.c)}</span></td>
           <td>${esc(sub ? sub.name : l.subjectId)}</td>
-          <td class="tc">${esc(l.date)} (${esc(l.session)})</td>
+          <td class="tc">${esc(fmtDateVN(l.date))} (${esc(l.session)})</td>
           <td class="tc">${esc(l.score || '-')}</td>
-          <td class="tc"><span class="badge b-KD">KĐ</span></td>
+          <td class="tc">${kbb ? '<span class="badge b-kbb">Không biết bơi</span>' : '<span class="badge b-KD">KĐ</span>'}</td>
         </tr>
       `;
-    }).join('') : '<tr><td colspan="7" class="tc">Không có chiến sĩ nào xếp loại Không đạt (KĐ).</td></tr>';
+    }).join('') : `<tr><td colspan="7" class="tc">${weakMode === 'noswim' ? 'Không có chiến sĩ nào không biết bơi trong kỳ đã chọn.' : 'Không có chiến sĩ nào xếp loại Không đạt (KĐ) trong kỳ đã chọn.'}</td></tr>`;
   }
 
   function downloadFile(content, filename, mime) {
@@ -1392,6 +1560,7 @@
 
   function renderAll() {
     syncDropdowns();
+    syncPeriodSelectors();
     renderDashboard();
     renderDaily();
     renderUnits();
@@ -1409,6 +1578,35 @@
     rankLevel = b.dataset.level;
     renderDashboard();
   });
+  function setTimeMode(m) {
+    timeMode = m;
+    periodValue = '';
+    syncPeriodSelectors();
+    renderDashboard();
+    renderWeak();
+  }
+  ['timeModeSeg', 'weakTimeModeSeg'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+      const b = e.target.closest('[data-tmode]');
+      if (b) setTimeMode(b.dataset.tmode);
+    });
+  });
+  ['periodValueSelect', 'weakPeriodValueSelect'].forEach(id => {
+    document.getElementById(id).addEventListener('change', e => {
+      periodValue = e.target.value;
+      syncPeriodSelectors();
+      renderDashboard();
+      renderWeak();
+    });
+  });
+  document.getElementById('weakModeSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-wmode]');
+    if (!b) return;
+    document.querySelectorAll('#weakModeSeg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    weakMode = b.dataset.wmode;
+    renderWeak();
+  });
   document.getElementById('rankScopeSelect').addEventListener('change', renderDashboard);
   document.getElementById('rankOrderSelect').addEventListener('change', renderDashboard);
 
@@ -1421,9 +1619,24 @@
     const date = document.getElementById('dailyDate').value;
     const subId = document.getElementById('dailySubject').value;
     const session = document.getElementById('dailySession').value.trim() || 'Lần 1';
+    const kbbBtn = e.target.closest('[data-kbb-sid]');
+    if (kbbBtn) {
+      const sid = kbbBtn.dataset.kbbSid;
+      const cur = findLog(date, subId, session, sid);
+      const nextKbb = !(cur && isNoSwimLog(cur));
+      upsertLog(date, subId, session, sid, nextKbb ? { noSwim: true, score: 'Không biết bơi', xl: 'KĐ' } : { noSwim: false, score: '', xl: '' });
+      syncPeriodSelectors();
+      renderDaily();
+      renderDashboard();
+      renderWeak();
+      return;
+    }
     const rateBtn = e.target.closest('[data-rate-sid]');
     if (rateBtn) {
-      upsertLog(date, subId, session, rateBtn.dataset.rateSid, { xl: rateBtn.dataset.xl });
+      const xl = rateBtn.dataset.xl;
+      const patch = xl === 'KĐ' ? { xl } : { xl, noSwim: false };
+      upsertLog(date, subId, session, rateBtn.dataset.rateSid, patch);
+      syncPeriodSelectors();
       renderDaily();
       renderDashboard();
       renderWeak();
@@ -1431,7 +1644,9 @@
     }
     const inp = e.target.closest('input[data-sid]');
     if (inp && e.type === 'input') {
-      upsertLog(date, subId, session, inp.dataset.sid, { score: inp.value });
+      const val = inp.value;
+      const autoKbb = isSwimSubject(subId) && /^(0|0m|0 m|kbb|không biết bơi|chưa biết bơi)$/i.test(val.trim());
+      upsertLog(date, subId, session, inp.dataset.sid, autoKbb ? { score: val, noSwim: true, xl: 'KĐ' } : { score: val, noSwim: false });
     }
   }
   document.getElementById('dailyTableBody').addEventListener('click', handleDailyInput);
@@ -1789,9 +2004,10 @@
       if (existing) {
         if (impL.score) existing.score = impL.score;
         if (impL.xl) existing.xl = impL.xl;
+        if (typeof impL.noSwim === 'boolean') existing.noSwim = impL.noSwim;
         updLogs++;
       } else {
-        state.logs.push({ date: impL.date, subjectId: subId, session: sess, soldierId: sid, score: impL.score || '', xl: impL.xl || '' });
+        state.logs.push({ date: impL.date, subjectId: subId, session: sess, soldierId: sid, score: impL.score || '', xl: impL.xl || '', noSwim: !!impL.noSwim });
         newLogs++;
       }
     });
@@ -1829,9 +2045,9 @@
   });
 
   // Exports & Backup
-  const doExpRank = () => exportWordHtml('BẢNG XẾP HẠNG CHẤT LƯỢNG HUẤN LUYỆN CHIẾN SĨ MỚI', document.querySelector('#view-dashboard table').outerHTML, 'Bang_Xep_Hang_CSM.doc');
-  const doExpDaily = () => exportWordHtml('KẾT QUẢ HUẤN LUYỆN NGÀY ' + document.getElementById('dailyDate').value, document.querySelector('.pc-daily-tbl table').outerHTML, 'Ket_Qua_Huan_Luyen_Ngay.doc');
-  const doExpWeak = () => exportWordHtml('DANH SÁCH CHIẾN SĨ MỚI KẾT QUẢ YẾU (KĐ)', document.querySelector('#view-weak table').outerHTML, 'Danh_Sach_CSM_Yeu.doc');
+  const doExpRank = () => exportWordHtml('BẢNG XẾP HẠNG CHẤT LƯỢNG HUẤN LUYỆN CHIẾN SĨ MỚI — ' + getCurrentPeriodTitle().toUpperCase(), document.querySelector('#view-dashboard table').outerHTML, 'Bang_Xep_Hang_CSM.doc');
+  const doExpDaily = () => exportWordHtml('KẾT QUẢ HUẤN LUYỆN NGÀY ' + fmtDateVN(document.getElementById('dailyDate').value), document.querySelector('.pc-daily-tbl table').outerHTML, 'Ket_Qua_Huan_Luyen_Ngay.doc');
+  const doExpWeak = () => exportWordHtml((weakMode === 'noswim' ? 'DANH SÁCH CHIẾN SĨ MỚI KHÔNG BIẾT BƠI — ' : 'DANH SÁCH CHIẾN SĨ MỚI KẾT QUẢ YẾU (KĐ) — ') + getCurrentPeriodTitle().toUpperCase(), document.querySelector('#view-weak table').outerHTML, weakMode === 'noswim' ? 'Danh_Sach_Khong_Biet_Boi.doc' : 'Danh_Sach_CSM_Yeu.doc');
 
   document.getElementById('btnExportRankWord').addEventListener('click', doExpRank);
   document.getElementById('btnExportDailyWord').addEventListener('click', doExpDaily);
