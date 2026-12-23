@@ -18,8 +18,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Source: "dist\QLHL_CSM\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\Quan Ly Huan Luyen CSM"; Filename: "{app}\QLHL_CSM.exe"; Filename: "{app}\QLHL_CSM.exe"
-Name: "{autodesktop}\Quan Ly Huan Luyen CSM"; Filename: "{app}\QLHL_CSM.exe"; Filename: "{app}\QLHL_CSM.exe"
+Name: "{group}\Quan Ly Huan Luyen CSM"; Filename: "{app}\QLHL_CSM.exe"
+Name: "{autodesktop}\Quan Ly Huan Luyen CSM"; Filename: "{app}\QLHL_CSM.exe"
 
 [Run]
 Filename: "{app}\QLHL_CSM.exe"; Description: "Mo phan mem ngay"; Flags: nowait postinstall skipifsilent
