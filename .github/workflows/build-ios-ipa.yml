@@ -44,17 +44,17 @@ jobs:
           echo "Found App.app at: $APP_PATH"
           cp -R "$APP_PATH" ipa_stage/Payload/App.app
           cd ipa_stage
-          zip -r -y ../QLHL_CSM_iOS_v2.1.ipa Payload
+          zip -r -y ../QLHL_CSM_iOS_v2.2.ipa Payload
 
       - name: Upload iOS IPA Artifact
         uses: actions/upload-artifact@v4
         with:
           name: QLHL_CSM_iOS_IPA
-          path: QLHL_CSM_iOS_v2.1.ipa
+          path: QLHL_CSM_iOS_v2.2.ipa
 
       - name: Publish IPA to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.1-ios-${{ github.run_number }}
+          tag_name: v2.2-ios-${{ github.run_number }}
           name: "QLHL Chiến sĩ mới — Bản iOS IPA #${{ github.run_number }}"
-          files: QLHL_CSM_iOS_v2.1.ipa
+          files: QLHL_CSM_iOS_v2.2.ipa
